@@ -138,9 +138,9 @@
 ========================= */
 
 .profile-stats {
-  width: 50%;
+  width: min(100%, 650px);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-bottom: 30px;
 }
 
@@ -194,6 +194,7 @@
 
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
 
   border-bottom: 1px solid #17263a;
 
@@ -268,49 +269,6 @@
 }
 
 /* =========================
-   FAVORITE FILMS
-========================= */
-
-.favorite-films {
-  display: grid;
-
-  grid-template-columns: repeat(4, minmax(140px, 1fr));
-
-  gap: 18px;
-}
-
-.favorite-movie-card {
-  height: 140px;
-
-  overflow: hidden;
-
-  border-radius: 9px;
-
-  background-color: #101d2d;
-
-  border: 1px solid #16263a;
-
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.favorite-movie-card:hover {
-  transform: translateY(-3px);
-
-  border-color: #344665;
-}
-
-.favorite-movie-card img {
-  width: 100%;
-  height: 100%;
-
-  display: block;
-
-  object-fit: cover;
-}
-
-/* =========================
    RECENT ACTIVITY
 ========================= */
 
@@ -323,6 +281,7 @@
 }
 
 .activity-card {
+  display: block;
   overflow: hidden;
 
   border-radius: 9px;
@@ -351,6 +310,28 @@
   object-fit: cover;
 }
 
+.activity-poster-placeholder {
+  display: grid;
+  place-items: center;
+  height: 110px;
+  background-color: #15243a;
+  color: #b7c3d9;
+}
+
+.activity-card:focus-within,
+.profile-rating-note a:focus-visible {
+  outline: 2px solid #a69aff;
+  outline-offset: 3px;
+}
+
+.profile-rating-note {
+  color: #b7c3d9;
+}
+
+.profile-rating-note a {
+  color: #cec8ff;
+}
+
 .activity-info {
   padding: 10px 12px;
 }
@@ -376,42 +357,37 @@
 }
 
 /* =========================
-   EMPTY TABS
-========================= */
-
-.profile-empty-tab {
-  padding: 50px 0;
-
-  text-align: center;
-
-  color: #7d8da5;
-}
-
-.profile-empty-tab h2 {
-  margin-bottom: 8px;
-
-  color: white;
-}
-
-/* =========================
    RESPONSIVE
 ========================= */
 
 @media (max-width: 1000px) {
-  .favorite-films,
   .recent-activity {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 800px) {
   .profile {
-    padding-left: 30px;
-    padding-right: 30px;
+    margin-left: 60px;
+    padding: 66px 16px 40px;
+  }
+
+  .profile-header {
+    flex-wrap: wrap;
+  }
+
+  .profile-user {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-tab {
+    padding-inline: 12px;
   }
 
   .profile-stats {
-    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     gap: 20px;
   }
@@ -419,4 +395,36 @@
   .profile-stat::after {
     display: none;
   }
+}
+
+.activity-link {
+  display: block;
+  text-decoration: none;
+}
+
+.activity-review,
+.activity-date {
+  display: block;
+  padding: 0 12px 10px;
+  color: #b7c3d9;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.activity-review {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.recent-activity--compact .activity-review {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-bottom: 0;
+  margin-bottom: 10px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.activity-date {
+  font-size: 0.75rem;
 }

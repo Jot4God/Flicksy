@@ -1,7 +1,7 @@
 import './Login.css'
 
 import { IconArrowLeft } from '@tabler/icons-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 
 import {
@@ -14,6 +14,10 @@ import { auth } from '../../firebase/firebase'
 
 function Login() {
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const afterLogin = Number.isSafeInteger(state?.returnMovieId) && state.returnMovieId > 0
+    ? `/title/movie/${state.returnMovieId}`
+    : '/'
 
   const [isRegister, setIsRegister] = useState(false)
 
@@ -49,12 +53,12 @@ function Login() {
         })
 
         // Firebase já deixa o utilizador logged in
-        // Voltamos diretamente ao menu
-        navigate('/')
+        // Voltamos diretamente ao menu se não houver um filme para abrir.
+        navigate(afterLogin, { replace: true })
       } else {
         await signInWithEmailAndPassword(auth, email, password)
 
-        navigate('/')
+        navigate(afterLogin, { replace: true })
       }
     } catch (err) {
       console.error(err)

@@ -7,6 +7,8 @@ import {
   uploadProfilePhoto,
 } from '../controllers/profile.controller.js'
 import { requireAuth } from '../middleware/auth.middleware.js'
+import ratingRoutes from './rating.routes.js'
+import movieLibraryRoutes from './movieLibrary.routes.js'
 
 const router = Router()
 
@@ -46,6 +48,8 @@ const upload = multer({
 
 router.use(requireAuth)
 
+router.use('/ratings', ratingRoutes)
+router.use('/library', movieLibraryRoutes)
 router.get('/', getProfile)
 router.put('/', updateProfile)
 router.post('/photo', upload.single('photo'), uploadProfilePhoto)

@@ -1,4 +1,5 @@
 import type { DecodedIdToken } from 'firebase-admin/auth'
+import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma.js'
 
 function normaliseUsername(value: string) {
@@ -34,15 +35,26 @@ export async function getOrCreateProfile(firebaseUser: DecodedIdToken) {
 
   const username = await buildUniqueUsername(baseUsername, firebaseUser.uid)
 
-  return prisma.userProfile.create({
-    data: {
-      firebaseUid: firebaseUser.uid,
-      email: firebaseUser.email ?? null,
-      username,
-      displayName: firebaseUser.name ?? null,
-      photoURL: firebaseUser.picture ?? null,
-    },
-  })
+  try {
+    return await prisma.userProfile.create({
+      data: {
+        firebaseUid: firebaseUser.uid,
+        email: firebaseUser.email ?? null,
+        username,
+        displayName: firebaseUser.name ?? null,
+        photoURL: firebaseUser.picture ?? null,
+      },
+    })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const concurrentProfile = await prisma.userProfile.findUnique({
+        where: { firebaseUid: firebaseUser.uid },
+      })
+      if (concurrentProfile) return concurrentProfile
+    }
+
+    throw error
+  }
 }
 
 export async function updateProfileData(

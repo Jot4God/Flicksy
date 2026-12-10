@@ -8,13 +8,48 @@ datasource db {
 }
 
 model UserProfile {
-  id          Int      @id @default(autoincrement())
-  firebaseUid String   @unique
-  email       String?
-  username    String   @unique
-  displayName String?
-  bio         String   @default("")
-  photoURL    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           Int                 @id @default(autoincrement())
+  firebaseUid  String              @unique
+  email        String?
+  username     String              @unique
+  displayName  String?
+  bio          String              @default("")
+  photoURL     String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  movieRatings MovieRating[]
+  movieLibrary MovieLibraryEntry[]
+}
+
+enum MovieStatus {
+  WATCHED
+  WATCHLIST
+}
+
+model MovieLibraryEntry {
+  profileId       Int
+  movieId         Int
+  title           String
+  posterPath      String?
+  status          MovieStatus?
+  statusUpdatedAt DateTime?
+  favoritedAt     DateTime?
+  review          String?
+  reviewUpdatedAt DateTime?
+  profile         UserProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, movieId])
+}
+
+model MovieRating {
+  profileId  Int
+  movieId    Int
+  score      Int
+  title      String
+  posterPath String?
+  updatedAt  DateTime    @updatedAt
+  profile    UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, movieId])
+  @@index([profileId, updatedAt])
 }
