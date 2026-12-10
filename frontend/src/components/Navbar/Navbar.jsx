@@ -18,13 +18,23 @@ import {
 } from "@tabler/icons-react";
 
 import { useLocation, useNavigate } from "react-router-dom";
+import { useMovieLibrary } from "../../library/MovieLibraryProvider.jsx";
 
-function Navbar() {
+function Navbar({ compactOnMobile = false }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { library, ratings } = useMovieLibrary();
+  const movies = library?.movies;
+  const watchlistCount = movies?.filter(movie => movie.status === "WATCHLIST").length;
+  const watchedCount = movies?.filter(movie => movie.status === "WATCHED").length;
+  const favoritesCount = movies?.filter(movie => movie.favoritedAt).length;
+  const ratedCount = ratings?.movies?.length;
+  const profileTab = location.pathname === "/profile"
+    ? new URLSearchParams(location.search).get("tab")
+    : null;
 
   return (
-    <nav className="navbar">
+    <nav className={compactOnMobile ? "navbar navbar--compact" : "navbar"} aria-label="Main navigation">
       <button className="navbar-logo-container" onClick={() => navigate("/")}>
         <img
           src="/flicksy-favicon.png"
@@ -61,8 +71,8 @@ function Navbar() {
         </button>
 
         <button
-          className={`navbar-item ${location.pathname === "/reviews" ? "active" : ""}`}
-          onClick={() => navigate("/reviews")}
+          className={`navbar-item ${profileTab === "reviews" ? "active" : ""}`}
+          onClick={() => navigate("/profile?tab=reviews")}
         >
           <IconPin size={20} stroke={2} />
           <span>Reviews</span>
@@ -99,47 +109,43 @@ function Navbar() {
         <p className="navbar-section-title">YOUR LIBRARY</p>
 
         <button
-          className={`navbar-item ${location.pathname === "/watchlist" ? "active" : ""}`}
-          onClick={() => navigate("/watchlist")}
+          className={`navbar-item ${profileTab === "watchlist" ? "active" : ""}`}
+          onClick={() => navigate("/profile?tab=watchlist")}
         >
           <IconBookmark size={20} stroke={2} />
 
           <span>Watchlist</span>
-
-          <span className="navbar-count">42</span>
+          {watchlistCount !== undefined && <span className="navbar-count">{watchlistCount}</span>}
         </button>
 
         <button
-          className={`navbar-item ${location.pathname === "/watched" ? "active" : ""}`}
-          onClick={() => navigate("/watched")}
+          className={`navbar-item ${profileTab === "watched" ? "active" : ""}`}
+          onClick={() => navigate("/profile?tab=watched")}
         >
           <IconPlayerPlayFilled size={20} />
 
           <span>Watched</span>
-
-          <span className="navbar-count">188</span>
+          {watchedCount !== undefined && <span className="navbar-count">{watchedCount}</span>}
         </button>
 
         <button
-          className={`navbar-item ${location.pathname === "/rated" ? "active" : ""}`}
-          onClick={() => navigate("/rated")}
+          className={`navbar-item ${profileTab === "ratings" ? "active" : ""}`}
+          onClick={() => navigate("/profile?tab=ratings")}
         >
           <IconMessage size={20} stroke={2} />
 
           <span>Rated</span>
-
-          <span className="navbar-count">156</span>
+          {ratedCount !== undefined && <span className="navbar-count">{ratedCount}</span>}
         </button>
 
         <button
-          className={`navbar-item ${location.pathname === "/favorites" ? "active" : ""}`}
-          onClick={() => navigate("/favorites")}
+          className={`navbar-item ${profileTab === "favorites" ? "active" : ""}`}
+          onClick={() => navigate("/profile?tab=favorites")}
         >
           <IconStarFilled size={20} />
 
           <span>Favorites</span>
-
-          <span className="navbar-count">23</span>
+          {favoritesCount !== undefined && <span className="navbar-count">{favoritesCount}</span>}
         </button>
       </div>
 

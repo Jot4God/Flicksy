@@ -27,7 +27,7 @@
     outline: none;
     color: white;
     padding: 10px;
-    width: min(360px, calc(100vw - 300px));
+    width: min(360px, calc(100vw - 480px));
 }
 
 .search-bar input::placeholder {
@@ -40,4 +40,36 @@
     cursor: pointer;
     color: white;
     font-size: 1.1rem;
+}
+
+.search-bar {
+    color-scheme: dark;
+}
+
+.search-bar:focus-within {
+    border-color: #9486ff;
+}
+
+.search-bar button {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 7px;
+}
+
+@media (max-width: 800px) {
+    .search-bar {
+        position: absolute;
+        top: 66px;
+        left: 76px;
+        right: 16px;
+        max-width: 420px;
+    }
+
+    .search-bar input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
 }

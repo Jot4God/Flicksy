@@ -6,6 +6,7 @@
 
   width: 240px;
   height: 100vh;
+  overflow-y: auto;
 
   display: flex;
   flex-direction: column;
@@ -67,6 +68,12 @@
 
 .navbar-logo-container:hover {
   opacity: 0.85;
+}
+
+.navbar-main-menu,
+.navbar-library,
+.navbar-bottom {
+  flex-shrink: 0;
 }
 
 .navbar-main-menu,
@@ -141,6 +148,7 @@
 
 .navbar-divider {
   height: 1px;
+  flex-shrink: 0;
 
   width: calc(100% - 16px);
 
@@ -253,4 +261,54 @@
 
 .settings-item {
   margin-bottom: 4px;
+}
+
+@media (max-width: 800px) {
+  .navbar--compact {
+    width: 60px;
+    padding: 14px 8px;
+  }
+
+  .navbar--compact .navbar-logo-container {
+    align-self: center;
+    margin-bottom: 18px;
+    padding: 0;
+  }
+
+  .navbar--compact :is(.navbar-logo, .navbar-section-title, .navbar-item span:not(.navbar-count)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .navbar--compact .invite-card {
+    display: none;
+  }
+
+  .navbar--compact .navbar-item {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .navbar--compact .navbar-count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 13px;
+    padding: 2px 3px;
+    font-size: 9px;
+  }
+
+  .navbar--compact .navbar-item:hover {
+    transform: none;
+  }
+
+  .navbar--compact .navbar-divider {
+    margin-block: 12px;
+  }
 }

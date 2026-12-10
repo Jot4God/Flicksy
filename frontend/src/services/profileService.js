@@ -36,6 +36,54 @@ export async function getProfile() {
   return readJson(response)
 }
 
+export async function getMovieRatings({ signal } = {}) {
+  const headers = await getAuthHeaders()
+  return readJson(await fetch(`${API_URL}/profile/ratings`, { headers, signal }))
+}
+
+export async function getMovieRating(movieId, { signal } = {}) {
+  const headers = await getAuthHeaders()
+  return readJson(await fetch(`${API_URL}/profile/ratings/${movieId}`, { headers, signal }))
+}
+
+export async function saveMovieRating(movieId, score) {
+  const headers = await getAuthHeaders()
+  return readJson(await fetch(`${API_URL}/profile/ratings/${movieId}`, {
+    method: 'PUT',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ score }),
+  }))
+}
+
+export async function deleteMovieRating(movieId) {
+  const headers = await getAuthHeaders()
+  const response = await fetch(`${API_URL}/profile/ratings/${movieId}`, {
+    method: 'DELETE',
+    headers,
+  })
+
+  if (!response.ok) await readJson(response)
+}
+
+export async function getMovieLibrary({ signal } = {}) {
+  const headers = await getAuthHeaders()
+  return readJson(await fetch(`${API_URL}/profile/library`, { headers, signal }))
+}
+
+export async function getMovieActivity(movieId, { signal } = {}) {
+  const headers = await getAuthHeaders()
+  return readJson(await fetch(`${API_URL}/profile/library/${movieId}`, { headers, signal }))
+}
+
+export async function saveMovieActivity(movieId, changes) {
+  const headers = await getAuthHeaders()
+  return readJson(await fetch(`${API_URL}/profile/library/${movieId}`, {
+    method: 'PATCH',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  }))
+}
+
 export async function saveProfile({ displayName, username, bio }) {
   const authHeaders = await getAuthHeaders()
 

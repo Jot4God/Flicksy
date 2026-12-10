@@ -1,7 +1,16 @@
+.home-layout {
+  margin-left: 240px;
+}
+
 .home {
-  width: 90%;
-  max-width: 1200px;
+  width: min(100%, 1440px);
+  min-height: calc(100vh - 128px);
   margin: 0 auto;
+  padding: 0 clamp(20px, 3.5vw, 56px);
+}
+
+.home--searching {
+  padding-top: 100px;
 }
 
 .hero {
@@ -37,4 +46,32 @@
 
 .movies-section h2 {
   font-size: 2rem;
+}
+
+@media (max-width: 800px) {
+  .home-layout {
+    margin-left: 60px;
+  }
+
+  .home {
+    padding-inline: 16px;
+  }
+
+  .home--searching {
+    padding-top: 132px;
+  }
+
+  .movies-section .movie-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 11vw, 5rem);
+  }
+}
+
+@media (max-width: 400px) {
+  .home {
+    padding-inline: 12px;
+  }
 }

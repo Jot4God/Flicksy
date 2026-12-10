@@ -1,4 +1,5 @@
 .movie-card {
+  position: relative;
   width: 100%;
   max-width: 220px;
   background-color: #1f1f1f;
@@ -9,6 +10,26 @@
 
 .movie-card:hover {
   transform: translateY(-5px);
+}
+
+.movie-card:focus-within {
+  outline: 2px solid #a69aff;
+  outline-offset: 3px;
+}
+
+.movie-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.movie-card-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.movie-card-link:hover {
+  text-decoration: underline;
 }
 
 .movie-poster {

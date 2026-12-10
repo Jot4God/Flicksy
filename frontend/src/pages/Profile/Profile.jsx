@@ -1,23 +1,43 @@
 import Navbar from '../../components/Navbar/Navbar.jsx'
-import Searchbar from '../../components/Searchbar/Searchbar.jsx'
 import LoginButton from '../../components/Buttons/LoginButton.jsx'
 import EditProfileModal from '../../components/Modals/EditProfileModal.jsx'
 import './Profile.css'
 
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { auth } from '../../firebase/firebase'
 import { getProfile } from '../../services/profileService'
+import { useMovieLibrary } from '../../library/MovieLibraryProvider.jsx'
+import ProfileMovies from './ProfileMovies.jsx'
+
+const profileTabs = ['Overview', 'Activity', 'Watched', 'Watchlist', 'Favorites', 'Ratings', 'Reviews']
+
+function newestFirst(left, right) {
+  return new Date(right.updatedAt) - new Date(left.updatedAt)
+}
+
+function LibrarySection({ heading, state, movies, empty, compact }) {
+  return (
+    <section className="profile-section">
+      <h2>{heading}</h2>
+      {!state && <p className="profile-rating-note" role="status">Loading {heading.toLowerCase()}…</p>}
+      {state?.error && <p className="profile-rating-note" role="alert">{state.error}</p>}
+      {state?.movies && <ProfileMovies movies={movies} empty={empty} compact={compact} />}
+    </section>
+  )
+}
 
 function Profile() {
   const [user, setUser] = useState(null)
   const [editOpen, setEditOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('Overview')
   const [profile, setProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(true)
 
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = profileTabs.find((tab) => tab.toLowerCase() === searchParams.get('tab')) || 'Overview'
+  const { library, ratings } = useMovieLibrary()
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -33,6 +53,7 @@ function Profile() {
           setProfileLoading(false)
         }
       } else {
+        setUser(null)
         setProfile(null)
         setProfileLoading(false)
         navigate('/login')
@@ -46,59 +67,39 @@ function Profile() {
     user?.displayName?.toLowerCase().replace(/\s+/g, '') ||
     'user'
 
-  const favoriteMovies = [
-    {
-      id: 1,
-      title: 'Interstellar',
-      image: '/interstellar.jpg',
-    },
-    {
-      id: 2,
-      title: 'The Batman',
-      image: '/batman.jpg',
-    },
-    {
-      id: 3,
-      title: 'Inception',
-      image: '/inception.jpg',
-    },
-    {
-      id: 4,
-      title: 'Parasite',
-      image: '/parasite.jpg',
-    },
-  ]
+  const libraryMovies = library?.movies ?? []
+  const rated = ratings?.movies ?? []
+  const watched = []
+  const watchlist = []
+  const favorites = []
+  const reviews = []
 
-  const recentActivity = [
-    {
-      id: 1,
-      title: 'Dune: Part Two',
-      rating: '5.0',
-      image: '/dune.jpg',
-    },
-    {
-      id: 2,
-      title: 'The Batman',
-      rating: '4.5',
-      image: '/batman.jpg',
-    },
-    {
-      id: 3,
-      title: 'Poor Things',
-      rating: '4.0',
-      image: '/poor-things.jpg',
-    },
-    {
-      id: 4,
-      title: 'Fight Club',
-      rating: '4.5',
-      image: '/fight-club.jpg',
-    },
-  ]
+  for (const { review, status, statusUpdatedAt, favoritedAt, reviewUpdatedAt, ...movie } of libraryMovies) {
+    if (status === 'WATCHED') watched.push({ ...movie, kind: 'Watched', updatedAt: statusUpdatedAt })
+    if (status === 'WATCHLIST') watchlist.push({ ...movie, kind: 'Watchlist', updatedAt: statusUpdatedAt })
+    if (favoritedAt) favorites.push({ ...movie, kind: 'Favorite', updatedAt: favoritedAt })
+    if (review) reviews.push({ ...movie, kind: 'Review', review, updatedAt: reviewUpdatedAt })
+  }
+
+  const sections = {
+    Watched: { state: library, movies: watched.sort(newestFirst), empty: 'No watched movies yet.' },
+    Watchlist: { state: library, movies: watchlist.sort(newestFirst), empty: 'Your watchlist is empty.' },
+    Favorites: { state: library, movies: favorites.sort(newestFirst), empty: 'No favorites yet.' },
+    Ratings: { state: ratings, movies: rated, empty: 'No ratings yet.' },
+    Reviews: { state: library, movies: reviews.sort(newestFirst), empty: 'No reviews yet.' },
+  }
+  const activityError = library?.error || ratings?.error
+  const activityState = activityError ? { error: activityError }
+    : library?.movies && ratings?.movies ? { movies: true } : null
+  const activity = {
+    state: activityState,
+    movies: [...watched, ...watchlist, ...favorites, ...rated, ...reviews].sort(newestFirst),
+    empty: 'No movie activity yet.',
+  }
 
   return (
     <>
-      <Navbar />
+      <Navbar compactOnMobile />
       <LoginButton />
       <EditProfileModal
         user={user}
@@ -142,50 +143,24 @@ function Profile() {
 
         {/* STATS */}
         <section className="profile-stats">
-          <div className="profile-stat">
-            <strong>342</strong>
-            <span>Films Watched</span>
-          </div>
-
-          <div className="profile-stat">
-            <strong>87</strong>
-            <span>Reviews</span>
-          </div>
-
-          <div className="profile-stat">
-            <strong>48</strong>
-            <span>Lists</span>
-          </div>
-
-          <div className="profile-stat">
-            <strong>126</strong>
-            <span>Followers</span>
-          </div>
-
-          <div className="profile-stat">
-            <strong>98</strong>
-            <span>Following</span>
-          </div>
+          {Object.entries(sections).map(([label, section]) => (
+            <div className="profile-stat" key={label}>
+              <strong>{section.state?.movies ? section.movies.length : '—'}</strong>
+              <span>{label === 'Watched' ? 'Films Watched' : label}</span>
+            </div>
+          ))}
         </section>
 
         {/* TABS */}
         <section className="profile-tabs">
-          {[
-            'Overview',
-            'Activity',
-            'Watched',
-            'Watchlist',
-            'Reviews',
-            'Lists',
-            'Stats',
-            'Friends',
-          ].map((tab) => (
+          {profileTabs.map((tab) => (
             <button
               key={tab}
               className={
                 activeTab === tab ? 'profile-tab active' : 'profile-tab'
               }
-              onClick={() => setActiveTab(tab)}
+              aria-pressed={activeTab === tab}
+              onClick={() => setSearchParams(tab === 'Overview' ? {} : { tab: tab.toLowerCase() }, { replace: true })}
             >
               {tab}
             </button>
@@ -195,48 +170,13 @@ function Profile() {
         {/* OVERVIEW */}
         {activeTab === 'Overview' && (
           <div className="profile-overview">
-            {/* FAVORITE FILMS */}
-            <section className="profile-section">
-              <h2>Favorite Films</h2>
-
-              <div className="favorite-films">
-                {favoriteMovies.map((movie) => (
-                  <div className="favorite-movie-card" key={movie.id}>
-                    <img src={movie.image} alt={movie.title} />
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* RECENT ACTIVITY */}
-            <section className="profile-section">
-              <h2>Recent Activity</h2>
-
-              <div className="recent-activity">
-                {recentActivity.map((movie) => (
-                  <div className="activity-card" key={movie.id}>
-                    <img src={movie.image} alt={movie.title} />
-
-                    <div className="activity-info">
-                      <h3>{movie.title}</h3>
-
-                      <span>★ {movie.rating}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <LibrarySection {...sections.Ratings} heading="Recent Ratings" movies={rated.slice(0, 4)} compact />
           </div>
         )}
 
         {/* OUTRAS TABS */}
-        {activeTab !== 'Overview' && (
-          <div className="profile-empty-tab">
-            <h2>{activeTab}</h2>
-
-            <p>This section will be added soon.</p>
-          </div>
-        )}
+        {activeTab === 'Activity' && <LibrarySection heading="Activity" {...activity} compact />}
+        {sections[activeTab] && <LibrarySection heading={activeTab} {...sections[activeTab]} />}
       </main>
     </>
   )
